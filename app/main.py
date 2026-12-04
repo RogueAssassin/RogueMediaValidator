@@ -6,6 +6,7 @@ import secrets
 from contextlib import asynccontextmanager, suppress
 from io import StringIO
 from typing import Annotated
+from urllib.parse import parse_qs
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -15,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from . import __version__
+from .auth import COOKIE_NAME, LoginThrottle, SessionSigner, safe_next
 from .automation import AutomationManager, build_automation_providers
 from .clients.factory import CLIENT_PROVIDERS, create_client
 from .config import get_settings
@@ -76,7 +78,41 @@ def admin_credentials_configured() -> bool:
     return bool(settings.admin_username and settings.admin_password)
 
 
+signer = SessionSigner(settings.data_dir / "session.key", settings.admin_password)
+throttle = LoginThrottle()
+
+
+def session_user(request: Request) -> str | None:
+    username = signer.verify(request.cookies.get(COOKIE_NAME))
+    if (
+        username
+        and admin_credentials_configured()
+        and secrets.compare_digest(username, settings.admin_username)
+    ):
+        return username
+    return None
+
+
+def admin_from_request(
+    request: Request, credentials: HTTPBasicCredentials | None
+) -> str | None:
+    """A valid sign-in cookie, or HTTP Basic credentials for scripts."""
+    if not admin_credentials_configured():
+        return None
+    user = session_user(request)
+    if user:
+        return user
+    if (
+        credentials
+        and secrets.compare_digest(credentials.username, settings.admin_username)
+        and secrets.compare_digest(credentials.password, settings.admin_password)
+    ):
+        return credentials.username
+    return None
+
+
 def require_admin(
+    request: Request,
     credentials: Annotated[HTTPBasicCredentials | None, Depends(admin_security)],
 ):
     if not admin_credentials_configured():
@@ -87,19 +123,18 @@ def require_admin(
                 "RMV_ADMIN_PASSWORD in .env, then recreate the container."
             ),
         )
-
-    valid = bool(
-        credentials
-        and secrets.compare_digest(credentials.username, settings.admin_username)
-        and secrets.compare_digest(credentials.password, settings.admin_password)
+    user = admin_from_request(request, credentials)
+    if user:
+        return user
+    # Browsers get a plain 401 (the page sends them to /login); scripts get the Basic challenge.
+    headers = {} if "sec-fetch-site" in request.headers else {
+        "WWW-Authenticate": 'Basic realm="RogueMediaValidator"'
+    }
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Sign in to continue.",
+        headers=headers,
     )
-    if not valid:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid administrative credentials.",
-            headers={"WWW-Authenticate": 'Basic realm="RogueMediaValidator"'},
-        )
-    return credentials.username
 
 
 def provider_meta(provider_id: str) -> dict | None:
@@ -250,7 +285,7 @@ async def security_headers(request: Request, call_next):
         response = await call_next(request)
     for key, value in SECURITY_HEADERS.items():
         response.headers.setdefault(key, value)
-    if request.url.path.startswith("/api/") or request.url.path == "/settings":
+    if request.url.path.startswith("/api/") or request.url.path in {"/settings", "/login", "/quarantine"}:
         response.headers.setdefault("Cache-Control", "no-store")
     return response
 
@@ -269,8 +304,110 @@ async def dashboard(request: Request):
             "settings": settings,
             "version": __version__,
             "health": health_payload(),
+            "admin_user": session_user(request),
         },
     )
+
+
+def login_response(
+    request: Request,
+    *,
+    next_path: str,
+    error: str = "",
+    username: str = "",
+    status_code: int = 200,
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        status_code=status_code,
+        context={
+            "version": __version__,
+            "next_path": next_path,
+            "error": error,
+            "username": username,
+            "configured": admin_credentials_configured(),
+        },
+    )
+
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request, next: str = "/settings"):
+    target = safe_next(next)
+    if session_user(request):
+        return RedirectResponse(target, status_code=303)
+    return login_response(request, next_path=target)
+
+
+@app.post("/login")
+async def login_submit(request: Request):
+    raw = await request.body()
+    if len(raw) > 8192:
+        raise HTTPException(status_code=413, detail="Request too large.")
+    form = parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True)
+
+    def field(name: str) -> str:
+        return (form.get(name) or [""])[0]
+
+    target = safe_next(field("next"))
+    username = field("username").strip()
+    if not admin_credentials_configured():
+        return login_response(
+            request,
+            next_path=target,
+            error="Sign-in is switched off. Set RMV_ADMIN_USERNAME and RMV_ADMIN_PASSWORD in .env, then recreate the container.",
+            status_code=503,
+        )
+
+    key = f"{request.client.host if request.client else '-'}|{username.lower()}"
+    wait = throttle.retry_after(key)
+    if wait:
+        return login_response(
+            request,
+            next_path=target,
+            username=username,
+            error=f"Too many attempts. Try again in {wait} seconds.",
+            status_code=429,
+        )
+
+    valid = secrets.compare_digest(
+        username, settings.admin_username
+    ) and secrets.compare_digest(field("password"), settings.admin_password)
+    if not valid:
+        throttle.failure(key)
+        return login_response(
+            request,
+            next_path=target,
+            username=username,
+            error="That username or password didn't match.",
+            status_code=401,
+        )
+
+    throttle.success(key)
+    remember = field("remember") == "1"
+    token, lifetime = signer.issue(settings.admin_username, remember)
+    secure = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto", "").split(",")[0].strip() == "https"
+    )
+    response = RedirectResponse(target, status_code=303)
+    response.set_cookie(
+        COOKIE_NAME,
+        token,
+        max_age=lifetime if remember else None,
+        httponly=True,
+        samesite="lax",
+        secure=secure,
+        path="/",
+    )
+    return response
+
+
+@app.post("/logout")
+async def logout():
+    response = RedirectResponse("/login", status_code=303)
+    response.delete_cookie(COOKIE_NAME, path="/")
+    return response
 
 
 @app.get("/quarantine", response_class=HTMLResponse)
@@ -282,6 +419,7 @@ async def quarantine_page(request: Request):
             "version": __version__,
             "items": store.quarantine_held(),
             "quarantine_enabled": settings.quarantine_rejected,
+            "admin_user": session_user(request),
         },
     )
 
@@ -299,8 +437,10 @@ async def quarantine_dismiss(
 @app.get("/settings", response_class=HTMLResponse)
 async def settings_page(
     request: Request,
-    _admin: Annotated[str, Depends(require_admin)],
+    credentials: Annotated[HTTPBasicCredentials | None, Depends(admin_security)],
 ):
+    if not admin_from_request(request, credentials):
+        return RedirectResponse("/login?next=/settings", status_code=303)
     available = sorted(
         set(service.discovered_scopes) | set(service.managed_scopes)
     )
@@ -314,6 +454,7 @@ async def settings_page(
             "available_scopes": available,
             "scope_locked": bool(settings.scopes),
             "admin_username": settings.admin_username,
+            "admin_user": session_user(request),
             "client_config": public_client_config(),
             "automation_config_error": automation_config_error,
             "automation_instances": [

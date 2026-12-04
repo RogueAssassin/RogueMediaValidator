@@ -1,9 +1,10 @@
 {% from "_icons.html" import icon %}
+{% from "_nav.html" import account, tabbar %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0f1a2e">
   <title>RogueMediaValidator · Installation</title>
   <link rel="icon" type="image/png" href="/static/icons/roguemediavalidator-approved-128.png">
@@ -25,7 +26,7 @@
       </div>
       <nav class="topbar-actions" aria-label="Primary navigation">
         <span class="version">v{{ version }}</span>
-        {% if configured %}<a class="button secondary" href="/">{{ icon('home') }}Back to dashboard</a>{% endif %}
+        {% if configured %}<a class="button secondary nav-link" href="/">{{ icon('home') }}Dashboard</a>{% endif %}
         <div data-rogue-theme-menu></div>
       </nav>
     </header>
@@ -299,5 +300,6 @@
     })();
   </script>
   {% endif %}
+  {{ tabbar('setup') }}
 </body>
 </html>

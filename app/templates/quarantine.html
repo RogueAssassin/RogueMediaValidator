@@ -1,9 +1,10 @@
 {% from "_icons.html" import icon %}
+{% from "_nav.html" import account, tabbar %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0f1a2e">
   <title>Quarantine · RogueMediaValidator</title>
   <link rel="icon" type="image/png" href="/static/icons/roguemediavalidator-approved-128.png">
@@ -24,20 +25,23 @@
         </div>
       </div>
       <nav class="topbar-actions" aria-label="Primary navigation">
-        <a class="button secondary" href="/">{{ icon('home') }}Dashboard</a>
-        <a class="button secondary" href="/settings">{{ icon('settings') }}Settings</a>
+        <a class="button secondary nav-link" href="/">{{ icon('home') }}Dashboard</a>
+        <a class="button secondary nav-link" href="/quarantine">{{ icon('box') }}Quarantine</a>
+        <a class="button secondary nav-link" href="/settings">{{ icon('settings') }}Settings</a>
+        <a class="button secondary nav-link" href="/setup">{{ icon('wrench') }}Installation</a>
+        {{ account(admin_user, '/quarantine') }}
         <div data-rogue-theme-menu></div>
       </nav>
     </header>
 
     <main class="settings-main" id="main-content">
-      <section class="hero{{ ' has-issues' if items else '' }}">
+      <section class="statusbar {{ 'bad' if items else 'ok' }}" aria-label="Quarantine status">
         <div>
           <p class="eyebrow">Held for operator review</p>
           <h1 id="held-title">{{ items|length }} item{{ '' if items|length == 1 else 's' }} in quarantine</h1>
           <p>Quarantined torrents are paused in your torrent client and nothing is deleted. Review each one there, then dismiss it here.</p>
         </div>
-        <a class="hero-action" href="/api/quarantine" target="_blank" rel="noopener">Raw JSON</a>
+        <a class="button secondary" href="/api/quarantine" target="_blank" rel="noopener">Raw JSON</a>
       </section>
 
       <div id="quarantine-result" class="setup-result" role="status" aria-live="polite" hidden></div>
@@ -109,6 +113,10 @@
           result.hidden = true;
           try {
             const response = await fetch('/api/admin/quarantine/' + encodeURIComponent(item.dataset.hash) + '/dismiss', {method: 'POST'});
+            if (response.status === 401) {
+              window.location.assign('/login?next=/quarantine');
+              return;
+            }
             if (!response.ok) {
               const payload = await response.json().catch(() => ({}));
               throw new Error(payload.detail || 'Unable to dismiss this item.');
@@ -116,7 +124,9 @@
             item.remove();
             const count = items().length;
             document.getElementById('held-title').textContent = count + (count === 1 ? ' item' : ' items') + ' in quarantine';
-            document.querySelector('.hero').classList.toggle('has-issues', count > 0);
+            const bar = document.querySelector('.statusbar');
+            bar.classList.toggle('bad', count > 0);
+            bar.classList.toggle('ok', count === 0);
             document.getElementById('quarantine-empty').hidden = count > 0;
             if (filter) filter.closest('label').hidden = count === 0;
             applyFilter();
@@ -134,5 +144,6 @@
       });
     })();
   </script>
+  {{ tabbar('quarantine') }}
 </body>
 </html>

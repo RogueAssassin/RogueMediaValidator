@@ -1,0 +1,18 @@
+{% from "_icons.html" import icon %}
+{#- Shared navigation. Desktop and tablet use the top bar; phones get the bottom tab bar. -#}
+{%- macro account(admin_user, next='/settings') -%}
+{%- if admin_user -%}
+<form class="inline-form" method="post" action="/logout"><button class="button secondary" type="submit">{{ icon('logout') }}Sign out</button></form>
+{%- else -%}
+<a class="button secondary" href="/login?next={{ next|urlencode }}">{{ icon('user') }}Sign in</a>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro tabbar(active) -%}
+<nav class="tabbar" aria-label="Sections">
+  <a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>{{ icon('home', 22) }}<span>Dashboard</span></a>
+  <a href="/quarantine"{% if active == 'quarantine' %} aria-current="page"{% endif %}>{{ icon('box', 22) }}<span>Quarantine</span></a>
+  <a href="/settings"{% if active == 'settings' %} aria-current="page"{% endif %}>{{ icon('settings', 22) }}<span>Settings</span></a>
+  <a href="/setup"{% if active == 'setup' %} aria-current="page"{% endif %}>{{ icon('wrench', 22) }}<span>Install</span></a>
+</nav>
+{%- endmacro -%}

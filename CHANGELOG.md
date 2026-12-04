@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 - 2026-12-04
+
+Sign-in that stays signed in, and a layout for each kind of device.
+
+- New **sign-in page** (`/login`) replaces the browser's Basic-auth pop-up. It is a normal form, so phone and desktop password managers offer to save and fill it. "Keep me signed in" lasts 30 days; without it the session ends when the browser closes (12 hours at most). Sessions survive restarts and updates, and changing `RMV_ADMIN_PASSWORD` signs everyone out. Cookies are HttpOnly, SameSite=Lax, and Secure over HTTPS (including behind a reverse proxy sending `X-Forwarded-Proto`).
+- Five wrong passwords for the same username and client address lock the form for a minute. Sign-out is a button in the header. Expired sessions send you back to sign in and return you to the page you were on.
+- HTTP Basic credentials still work for scripts and `curl`; browsers no longer get the pop-up.
+- Three layouts: desktop (activity ledger beside the client and scope panels), tablet (single column, side panels in a row) and phone (bottom tab bar, the ledger as a list instead of a sideways-scrolling table, 44px touch targets, safe-area padding).
+- Restyled to look like a tool, not a template: the purple gradients, glass blur, icon tiles and hover lifts from 1.5.0 are gone. Flat surfaces, hairline borders, one accent, two corner radii, and plainer wording.
+
 ## 1.6.0 - 2026-11-27
 
 - New **Quarantine** page (`/quarantine`) replaces the raw JSON view: held items with reason, client, scope, time and hash, a filter box and an empty state. `/api/quarantine` is unchanged.

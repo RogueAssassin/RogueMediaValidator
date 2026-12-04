@@ -1,9 +1,10 @@
 {% from "_icons.html" import icon %}
+{% from "_nav.html" import account, tabbar %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0f1a2e">
   <title>Settings · RogueMediaValidator</title>
   <link rel="icon" type="image/png" href="/static/icons/roguemediavalidator-approved-128.png">
@@ -25,8 +26,11 @@
       </div>
       <nav class="topbar-actions" aria-label="Primary navigation">
         <span class="mode-chip {{ 'dry' if settings.dry_run else 'live' }}">{{ 'Dry run' if settings.dry_run else 'Enforcing' }}</span>
-        <a class="button secondary" href="/">{{ icon('home') }}Dashboard</a>
-        <a class="button secondary" href="/setup">{{ icon('wrench') }}Installation</a>
+        <a class="button secondary nav-link" href="/">{{ icon('home') }}Dashboard</a>
+        <a class="button secondary nav-link" href="/quarantine">{{ icon('box') }}Quarantine</a>
+        <a class="button secondary nav-link" href="/settings">{{ icon('settings') }}Settings</a>
+        <a class="button secondary nav-link" href="/setup">{{ icon('wrench') }}Installation</a>
+        {{ account(admin_user, '/settings') }}
         <div data-rogue-theme-menu></div>
       </nav>
     </header>
@@ -225,6 +229,16 @@
 
   <script>
     // Result panels are built with textContent: names and errors come from remote services.
+    // A signed-out or expired session sends the operator to the sign-in page, then back here.
+    async function adminFetch(url, options) {
+      const response = await fetch(url, options);
+      if (response.status === 401) {
+        window.location.assign('/login?next=/settings');
+        return new Promise(() => {});
+      }
+      return response;
+    }
+
     function showResult(node, kind, title, lines) {
       node.hidden = false;
       node.className = 'setup-result ' + kind;
@@ -247,7 +261,7 @@
     notificationButton?.addEventListener('click', async () => {
       showResult(notificationResult, 'working', 'Testing…', ['Checking configured notification targets.']);
       try {
-        const response = await fetch('/api/admin/notifications/test', {method: 'POST'});
+        const response = await adminFetch('/api/admin/notifications/test', {method: 'POST'});
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.detail || 'Notification test failed.');
         const lines = payload.results.map((item) =>
@@ -262,7 +276,7 @@
     auditPruneButton?.addEventListener('click', async () => {
       showResult(auditResult, 'working', 'Cleaning…', ['Applying audit retention settings.']);
       try {
-        const response = await fetch('/api/admin/audit/prune', {method: 'POST'});
+        const response = await adminFetch('/api/admin/audit/prune', {method: 'POST'});
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.detail || 'Audit cleanup failed.');
         showResult(auditResult, 'success', 'Cleanup complete', ['Removed ' + payload.deleted_total + ' validation records.']);
@@ -277,7 +291,7 @@
     automationButton?.addEventListener('click', async () => {
       showResult(automationResult, 'working', 'Testing…', ['Checking configured automation providers.']);
       try {
-        const response = await fetch('/api/admin/automation/test', {method: 'POST'});
+        const response = await adminFetch('/api/admin/automation/test', {method: 'POST'});
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.detail || 'Automation test failed.');
         const lines = payload.results.map((item) =>
@@ -301,7 +315,7 @@
       showResult(result, 'working', 'Saving…', ['Updating managed scopes.']);
 
       try {
-        const response = await fetch('/api/admin/scopes', {
+        const response = await adminFetch('/api/admin/scopes', {
           method: 'PUT',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({scopes}),
@@ -318,5 +332,6 @@
     });
   </script>
   {% endif %}
+  {{ tabbar('settings') }}
 </body>
 </html>
