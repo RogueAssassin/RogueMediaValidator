@@ -1,78 +1,118 @@
-/* Rogue clean palette (shared with RogueDashboard and RogueForge).
-   Warm charcoal dark / warm paper light, one clay accent, no glows or gradients.
-   Default (Rogue navy), Light, Dark or System is picked from the top-bar theme menu (rogue-theme.js
-   sets html[data-theme]). The top bar is chrome: navy in Default and Light, near-black in Dark. */
+/* Rogue neutral palette (shared with RogueDashboard and RogueForge): neutral greys and one blue accent.
+   Default (slate), Light, Dark or System is picked from the top-bar theme menu (rogue-theme.js sets
+   html[data-theme]). The bare :root block is Dark, the fallback before that attribute exists. */
 :root{
   color-scheme:dark;
-  --bg:#1f1e1d;
-  --surface:#262624;
-  --panel:#262624;
-  --panel-hi:#30302e;
-  --field:#1b1a19;
-  --line:rgba(222,220,209,.13);
-  --line-soft:rgba(222,220,209,.08);
-  --line-strong:rgba(222,220,209,.24);
-  --text:#faf9f5;
-  --muted:#9c9a92;
-  --muted2:#c2c0b6;
-  --accent:#d97757;
-  --accent-hover:#e08a6d;
-  --accent-ink:#1f1e1d;
-  --accent-soft:rgba(217,119,87,.14);
-  --accent-line:rgba(217,119,87,.42);
-  --green:#7cc293;
-  --green-soft:rgba(124,194,147,.12);
-  --red:#e8786d;
-  --red-soft:rgba(232,120,109,.12);
-  --amber:#e3ae5f;
-  --amber-soft:rgba(227,174,95,.12);
-  --topbar:#181715;
+  --bg:#0b0d10;
+  --surface:#121519;
+  --panel:#121519;
+  --panel-hi:#1a1e24;
+  --field:#08090c;
+  --line:rgba(160,170,185,.15);
+  --line-soft:rgba(160,170,185,.09);
+  --line-strong:rgba(160,170,185,.3);
+  --text:#e7e9ed;
+  --muted:#959ca8;
+  --muted2:#c6cbd3;
+  --accent:#4c9bf5;
+  --accent-hover:#6cadf7;
+  --accent-ink:#07101d;
+  --accent-soft:rgba(76,155,245,.14);
+  --accent-line:rgba(76,155,245,.42);
+  --green:#5fc98a;
+  --green-soft:rgba(95,201,138,.12);
+  --red:#f0817a;
+  --red-soft:rgba(240,129,122,.12);
+  --amber:#e3b04b;
+  --amber-soft:rgba(227,176,75,.12);
+  --topbar:#0b0d10;
   --shadow:0 1px 2px rgba(0,0,0,.24);
   --font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 :root[data-theme="light"]{
   color-scheme:light;
-  --bg:#cfd8e4;
-  --surface:#e6ebf2;
-  --panel:#e6ebf2;
-  --panel-hi:#d9e0ea;
-  --field:#eef2f7;
-  --line:rgba(15,26,46,.17);
-  --line-soft:rgba(15,26,46,.09);
-  --line-strong:rgba(15,26,46,.3);
-  --text:#0f1a2e;
-  --muted:#46536a;
-  --muted2:#2f3b52;
-  --accent:#a94c2a;
-  --accent-hover:#92401f;
+  --bg:#f4f6f8;
+  --surface:#ffffff;
+  --panel:#ffffff;
+  --panel-hi:#eef1f5;
+  --field:#ffffff;
+  --line:rgba(22,32,48,.13);
+  --line-soft:rgba(22,32,48,.08);
+  --line-strong:rgba(22,32,48,.26);
+  --text:#18212f;
+  --muted:#556274;
+  --muted2:#33404f;
+  --accent:#1d68c4;
+  --accent-hover:#17549f;
   --accent-ink:#ffffff;
-  --accent-soft:rgba(169,76,42,.11);
-  --accent-line:rgba(169,76,42,.42);
-  --green:#22693f;
-  --green-soft:rgba(34,105,63,.12);
-  --red:#a3322a;
-  --red-soft:rgba(163,50,42,.1);
-  --amber:#7a5009;
-  --amber-soft:rgba(122,80,9,.12);
-  --topbar:#0f1a2e;
-  --shadow:0 1px 2px rgba(15,26,46,.06);
+  --accent-soft:rgba(29,104,196,.11);
+  --accent-line:rgba(29,104,196,.42);
+  --green:#1a7340;
+  --green-soft:rgba(26,115,64,.07);
+  --red:#b8332a;
+  --red-soft:rgba(184,51,42,.1);
+  --amber:#855600;
+  --amber-soft:rgba(133,86,0,.12);
+  --topbar:#ffffff;
+  --shadow:0 1px 2px rgba(22,32,48,.06);
 }
-/* Default: Rogue navy base (the starting theme) */
+/* Default: slate (the starting theme) */
 :root[data-theme="default"]{
   color-scheme:dark;
-  --bg:#13203a;
-  --surface:#1a2a48;
-  --panel:#1a2a48;
-  --panel-hi:#213356;
-  --field:#101b31;
-  --line:rgba(196,214,255,.12);
-  --line-soft:rgba(196,214,255,.07);
-  --line-strong:rgba(196,214,255,.22);
-  --text:#f4f4f5;
-  --muted:#a9b1c3;
-  --muted2:#c9cfdb;
+  --bg:#12161d;
+  --surface:#1a2029;
+  --panel:#1a2029;
+  --panel-hi:#222a35;
+  --field:#0f1319;
+  --line:rgba(148,163,184,.16);
+  --line-soft:rgba(148,163,184,.09);
+  --line-strong:rgba(148,163,184,.32);
+  --text:#e8ecf2;
+  --muted:#9ba7b8;
+  --muted2:#cbd3de;
+  --accent:#4c9bf5;
+  --accent-hover:#6cadf7;
+  --accent-ink:#07101d;
+  --accent-soft:rgba(76,155,245,.14);
+  --accent-line:rgba(76,155,245,.42);
+  --green:#5fc98a;
+  --green-soft:rgba(95,201,138,.12);
+  --red:#f0817a;
+  --red-soft:rgba(240,129,122,.12);
+  --amber:#e3b04b;
+  --amber-soft:rgba(227,176,75,.12);
+  --topbar:#12161d;
   --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme:light){
+:root:not([data-theme]){
+  color-scheme:light;
+  --bg:#f4f6f8;
+  --surface:#ffffff;
+  --panel:#ffffff;
+  --panel-hi:#eef1f5;
+  --field:#ffffff;
+  --line:rgba(22,32,48,.13);
+  --line-soft:rgba(22,32,48,.08);
+  --line-strong:rgba(22,32,48,.26);
+  --text:#18212f;
+  --muted:#556274;
+  --muted2:#33404f;
+  --accent:#1d68c4;
+  --accent-hover:#17549f;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(29,104,196,.11);
+  --accent-line:rgba(29,104,196,.42);
+  --green:#1a7340;
+  --green-soft:rgba(26,115,64,.07);
+  --red:#b8332a;
+  --red-soft:rgba(184,51,42,.1);
+  --amber:#855600;
+  --amber-soft:rgba(133,86,0,.12);
+  --topbar:#ffffff;
+  --shadow:0 1px 2px rgba(22,32,48,.06);
+}
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
@@ -294,17 +334,8 @@ button.button{border:0;font:inherit;cursor:pointer}
   .topbar-actions{flex:1 1 100%;max-width:none;justify-content:flex-start}
 }
 
-/* Chrome: the top bar uses the shared chrome palette from rogue-theme.js (same in all Rogue apps) */
-.topbar{
-  color-scheme:dark;color:var(--text);background:var(--rogue-chrome,#181715);
-  --surface:var(--rogue-chrome-2,#232220);--panel:var(--rogue-chrome-2,#232220);--panel-hi:var(--rogue-chrome-3,#2c2c2a);--field:var(--rogue-chrome-field,#1b1a19);
-  --line:var(--rogue-chrome-line,rgba(222,220,209,.1));--line-soft:var(--rogue-chrome-line,rgba(222,220,209,.1));--line-strong:var(--rogue-chrome-line-strong,rgba(222,220,209,.2));
-  --text:var(--rogue-chrome-text,#faf9f5);--muted:var(--rogue-chrome-muted,#b0aea5);--muted2:var(--rogue-chrome-text-2,#dedcd3);
-  --accent:#d97757;--accent-hover:#e08a6d;--accent-ink:#1f1e1d;--accent-soft:rgba(217,119,87,.14);--accent-line:rgba(217,119,87,.42);
-  --green:#7cc293;--green-soft:rgba(124,194,147,.12);--red:#e8786d;--red-soft:rgba(232,120,109,.12);
-  --amber:#e3ae5f;--amber-soft:rgba(227,174,95,.12);
-  border-bottom-color:var(--rogue-chrome-line,rgba(222,220,209,.08));backdrop-filter:none;
-}
+/* Chrome: the top bar follows the theme through the shared chrome variables from rogue-theme.js */
+.topbar{color:var(--text);background:var(--rogue-chrome,var(--topbar));border-bottom-color:var(--rogue-chrome-line,var(--line-soft))}
 
 /* Status tiles carry a soft tint of their state */
 .metric strong.warn{color:var(--amber)}

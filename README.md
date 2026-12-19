@@ -8,7 +8,7 @@
 
 Provider-neutral torrent payload validation and enforcement for Docker and Podman media stacks.
 
-[![Release](https://img.shields.io/badge/RELEASE-1.7.0-d97757?style=for-the-badge&labelColor=45464d)](https://github.com/RogueAssassin/RogueMediaValidator)
+[![Release](https://img.shields.io/badge/RELEASE-1.8.0-4c9bf5?style=for-the-badge&labelColor=45464d)](https://github.com/RogueAssassin/RogueMediaValidator)
 [![Build](https://img.shields.io/github/actions/workflow/status/RogueAssassin/RogueMediaValidator/container.yml?branch=main&style=for-the-badge&label=BUILD&labelColor=45464d)](https://github.com/RogueAssassin/RogueMediaValidator/actions/workflows/container.yml?query=branch%3Amain)
 ![Engine](https://img.shields.io/badge/ENGINE-DOCKER%20%7C%20PODMAN-00cbe6?style=for-the-badge&labelColor=45464d)
 ![Platform](https://img.shields.io/badge/PLATFORM-AMD64%20%7C%20ARM64-42d6a4?style=for-the-badge&labelColor=45464d)
@@ -33,7 +33,7 @@ RMV stays provider-neutral: torrent clients, media automation and notifications 
 - Docker and rootless Podman support from one `compose.yaml`
 - no Docker or Podman socket mount required
 - hardened unprivileged container with a read-only root filesystem
-- Default (Rogue navy), Light, Dark and System themes, shared with RogueDashboard and RogueForge
+- Default (slate), Light, Dark and System themes, shared with RogueDashboard and RogueForge
 
 ## Rogue ecosystem
 
@@ -126,7 +126,7 @@ cd /opt/media-server/roguemediavalidator
 Pinned production release:
 
 ```bash
-./update.sh 1.7.0
+./update.sh 1.8.0
 ```
 
 Testing channel:
@@ -151,7 +151,7 @@ GET /api/status
 
 ## Themes
 
-The theme button at the top right switches between **Default** (Rogue navy), **Light**, **Dark** and **System** (follows the device's light or dark setting). The choice is saved per browser. RogueDashboard, RogueForge and RogueMediaValidator share the same menu and palette, with one warm clay accent.
+The theme button at the top right switches between **Default** (slate), **Light**, **Dark** and **System** (follows the device's light or dark setting). The choice is saved per browser. RogueDashboard, RogueForge and RogueMediaValidator share the same menu and palette, with one blue accent on neutral greys.
 
 ## Persistent data
 
@@ -183,7 +183,7 @@ Stable production:
 
 ```text
 ghcr.io/rogueassassin/roguemediavalidator:latest
-ghcr.io/rogueassassin/roguemediavalidator:1.7.0
+ghcr.io/rogueassassin/roguemediavalidator:1.8.0
 ```
 
 Testing:

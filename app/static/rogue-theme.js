@@ -1,7 +1,7 @@
 /* Rogue theme kit 1.1, shared by RogueDashboard, RogueForge and RogueMediaValidator.
    Keep the three copies identical.
 
-   - Preference: "default" (Rogue navy base, the starting theme), "light", "dark" or "system"
+   - Preference: "default" (slate, the starting theme), "light", "dark" or "system"
      (follows the device's light/dark setting), saved per browser.
    - Load it in <head> without defer: it sets html[data-theme] to the resolved "default", "light"
      or "dark" (and html[data-theme-pref]) before first paint.
@@ -19,7 +19,7 @@
   const LEGACY_KEYS = ["rogueforge-theme"];
   const PREFS = ["default", "light", "dark", "system"];
   const LABELS = { default: "Default", light: "Light", dark: "Dark", system: "System" };
-  const CHROME = { default: "#0f1a2e", light: "#0f1a2e", dark: "#181715" };
+  const CHROME = { default: "#12161d", light: "#ffffff", dark: "#0b0d10" };
   const ICONS = {
     default: '<path d="M12 3.5c3.6 4.1 6 7.3 6 10.4a6 6 0 0 1-12 0c0-3.1 2.4-6.3 6-10.4Z"/>',
     system: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
@@ -145,23 +145,25 @@
   const style = document.createElement("style");
   style.id = "rogue-theme-kit";
   style.textContent = [
-    ":root{--rogue-chrome:#181715;--rogue-chrome-2:#232220;--rogue-chrome-3:#2c2c2a;--rogue-chrome-field:#1b1a19;--rogue-chrome-line:rgba(222,220,209,.1);--rogue-chrome-line-strong:rgba(222,220,209,.2);--rogue-chrome-text:#faf9f5;--rogue-chrome-text-2:#dedcd3;--rogue-chrome-muted:#b0aea5;--rogue-chrome-faint:#8a8880;--rogue-chrome-hover:rgba(222,220,209,.07);--rogue-chrome-active:rgba(222,220,209,.11)}",
-    ":root[data-theme=default],:root[data-theme=light]{--rogue-chrome:#0f1a2e;--rogue-chrome-2:#172540;--rogue-chrome-3:#1e2f50;--rogue-chrome-field:#0c1526;--rogue-chrome-line:rgba(196,214,255,.11);--rogue-chrome-line-strong:rgba(196,214,255,.22);--rogue-chrome-text:#f4f4f5;--rogue-chrome-text-2:#dfe3ec;--rogue-chrome-muted:#a9b1c3;--rogue-chrome-faint:#8d97ab;--rogue-chrome-hover:rgba(196,214,255,.07);--rogue-chrome-active:rgba(196,214,255,.12)}",
+    ":root{--rogue-chrome:#0b0d10;--rogue-chrome-2:#121519;--rogue-chrome-3:#1a1e24;--rogue-chrome-field:#08090c;--rogue-chrome-line:rgba(160,170,185,.15);--rogue-chrome-line-strong:rgba(160,170,185,.3);--rogue-chrome-text:#e7e9ed;--rogue-chrome-text-2:#c6cbd3;--rogue-chrome-muted:#959ca8;--rogue-chrome-faint:#848b97;--rogue-chrome-hover:rgba(160,175,200,.08);--rogue-chrome-active:rgba(160,175,200,.14)}",
+    ":root[data-theme=default]{--rogue-chrome:#12161d;--rogue-chrome-2:#1a2029;--rogue-chrome-3:#222a35;--rogue-chrome-field:#0f1319;--rogue-chrome-line:rgba(148,163,184,.16);--rogue-chrome-line-strong:rgba(148,163,184,.32);--rogue-chrome-text:#e8ecf2;--rogue-chrome-text-2:#cbd3de;--rogue-chrome-muted:#9ba7b8;--rogue-chrome-faint:#8793a4;--rogue-chrome-hover:rgba(160,175,200,.08);--rogue-chrome-active:rgba(160,175,200,.14)}",
+    ":root[data-theme=light]{--rogue-chrome:#ffffff;--rogue-chrome-2:#ffffff;--rogue-chrome-3:#eef1f5;--rogue-chrome-field:#ffffff;--rogue-chrome-line:rgba(22,32,48,.13);--rogue-chrome-line-strong:rgba(22,32,48,.26);--rogue-chrome-text:#18212f;--rogue-chrome-text-2:#33404f;--rogue-chrome-muted:#556274;--rogue-chrome-faint:#5f6b7d;--rogue-chrome-hover:rgba(22,32,48,.05);--rogue-chrome-active:rgba(22,32,48,.09)}",
+    "@media (prefers-color-scheme:light){:root:not([data-theme]){--rogue-chrome:#ffffff;--rogue-chrome-2:#ffffff;--rogue-chrome-3:#eef1f5;--rogue-chrome-field:#ffffff;--rogue-chrome-line:rgba(22,32,48,.13);--rogue-chrome-line-strong:rgba(22,32,48,.26);--rogue-chrome-text:#18212f;--rogue-chrome-text-2:#33404f;--rogue-chrome-muted:#556274;--rogue-chrome-faint:#5f6b7d;--rogue-chrome-hover:rgba(22,32,48,.05);--rogue-chrome-active:rgba(22,32,48,.09)}}",
     ".rogue-theme{position:relative;display:inline-flex;flex:none}",
     ".rogue-theme-trigger{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--rogue-chrome-line-strong);border-radius:10px;background:var(--rogue-chrome-hover);color:var(--rogue-chrome-text-2);cursor:pointer;transition:background .12s ease,border-color .12s ease,color .12s ease}",
     ".rogue-theme-trigger:hover,.rogue-theme-trigger[aria-expanded=true]{background:var(--rogue-chrome-active);color:var(--rogue-chrome-text)}",
-    ".rogue-theme-trigger:focus-visible,.rogue-theme-menu button:focus-visible{outline:2px solid #d97757;outline-offset:2px}",
-    ".rogue-theme-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;min-width:208px;padding:6px;border:1px solid var(--rogue-chrome-line-strong);border-radius:12px;background:var(--rogue-chrome-2);color:var(--rogue-chrome-text);box-shadow:0 18px 44px -14px rgba(0,0,0,.6);color-scheme:dark}",
+    ".rogue-theme-trigger:focus-visible,.rogue-theme-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}",
+    ".rogue-theme-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;min-width:208px;padding:6px;border:1px solid var(--rogue-chrome-line-strong);border-radius:10px;background:var(--rogue-chrome-2);color:var(--rogue-chrome-text);box-shadow:0 10px 28px rgba(0,0,0,.3)}",
     ".rogue-theme-menu[hidden]{display:none}",
-    ".rogue-theme-heading{margin:0;padding:8px 10px 6px;color:var(--rogue-chrome-faint);font:700 10.5px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase}",
-    ".rogue-theme-menu button{width:100%;height:36px;display:flex;align-items:center;gap:11px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--rogue-chrome-text-2);font:550 13px/1 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:left;cursor:pointer}",
+    ".rogue-theme-heading{margin:0;padding:8px 10px 6px;color:var(--rogue-chrome-faint);font:600 12px/1.2 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+    ".rogue-theme-menu button{width:100%;height:36px;display:flex;align-items:center;gap:11px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--rogue-chrome-text-2);font:550 13px/1 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:left;cursor:pointer}",
     ".rogue-theme-menu button svg{flex:none;color:var(--rogue-chrome-muted)}",
     ".rogue-theme-menu button:hover{background:var(--rogue-chrome-hover);color:var(--rogue-chrome-text)}",
     ".rogue-theme-menu button.active{background:var(--rogue-chrome-active);color:var(--rogue-chrome-text);font-weight:650}",
     ".rogue-theme-menu button.active svg{color:var(--rogue-chrome-text)}",
-    ".rogue-theme-menu i{margin-left:auto;display:grid;color:#d97757;visibility:hidden}",
+    ".rogue-theme-menu i{margin-left:auto;display:grid;color:var(--accent);visibility:hidden}",
     ".rogue-theme-menu button.active i{visibility:visible}",
-    ".rogue-theme-menu button.active i svg{color:#d97757}",
+    ".rogue-theme-menu button.active i svg{color:var(--accent)}",
     ".rogue-theme-menu button[data-rogue-theme-choice=system]{margin-top:4px;position:relative}",
     ".rogue-theme-menu button[data-rogue-theme-choice=system]::before{content:'';position:absolute;left:4px;right:4px;top:-3px;border-top:1px solid var(--rogue-chrome-line)}",
     "@media (prefers-reduced-motion:reduce){.rogue-theme-trigger{transition:none}}",

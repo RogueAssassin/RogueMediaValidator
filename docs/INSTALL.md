@@ -117,7 +117,7 @@ cd /opt/media-server/roguemediavalidator
 Pinned production release:
 
 ```bash
-./update.sh 1.7.0
+./update.sh 1.8.0
 ```
 
 Testing channel:

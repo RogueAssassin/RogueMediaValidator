@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 - 2026-12-19
+
+Neutral theme, matching RogueForge 2.8.0.
+
+- Neutral greys and one blue accent replace navy, warm paper and terracotta. **Default** is now slate, **Dark** near-black and **Light** white. Text colours meet WCAG AA contrast.
+- In Light the top bar and phone tab bar are white and follow the theme instead of staying dark.
+- Colours only: layout and features are unchanged. Your saved theme choice is kept.
+
 ## 1.7.0 - 2026-12-04
 
 Sign-in that stays signed in, and a layout for each kind of device.

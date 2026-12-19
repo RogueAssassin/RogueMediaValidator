@@ -1,7 +1,7 @@
 /* RogueMediaValidator interface layer. Loaded after app.css, which holds the theme colour tokens.
 
    Design decisions for this product:
-   1. It is a gatekeeper you glance at, so: flat surfaces, hairline borders, one clay accent, and
+   1. It is a gatekeeper you glance at, so: flat surfaces, hairline borders, one blue accent, and
       status colour reserved for status. No gradients, glow, blur or shadow stacks.
    2. Two radii (4 and 8) plus 12 for panels. One shadow, used only for floating menus.
    3. The activity ledger is the main thing and leads on desktop. Numbers use tabular figures.
